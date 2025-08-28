@@ -1,34 +1,45 @@
 import express from "express";
 const app = express();
 export default app;
+app.use(express.json());
 
-import employees from "#db/employees";
+import employeeRoutes from "./api/employees.js";
 
 app.route("/").get((req, res) => {
   res.send("Hello employees!");
+})
+app.use("/employees", employeeRoutes);
+
+app.use((req, res, next)=>{
+  console.log(`${req.method}${req.originalUrl}`);
+  next();
 });
 
-app.route("/employees").get((req, res) => {
-  res.send(employees);
+app.use((err, req, res, next)=>{
+  res.status(500).send("Uncaught errors, check the code.");
 });
 
-// Note: this middleware has to come first! Otherwise, Express will treat
-// "random" as the argument to the `id` parameter of /employees/:id.
-app.route("/employees/random").get((req, res) => {
-  const randomIndex = Math.floor(Math.random() * employees.length);
-  res.send(employees[randomIndex]);
-});
+// app.route("/employees").get((req, res) => {
+//   res.send(employees);
+// });
 
-app.route("/employees/:id").get((req, res) => {
-  const { id } = req.params;
+// // Note: this middleware has to come first! Otherwise, Express will treat
+// // "random" as the argument to the `id` parameter of /employees/:id.
+// app.route("/employees/random").get((req, res) => {
+//   const randomIndex = Math.floor(Math.random() * employees.length);
+//   res.send(employees[randomIndex]);
+// });
 
-  // req.params are always strings, so we need to convert `id` into a number
-  // before we can use it to find the employee
-  const employee = employees.find((e) => e.id === +id);
+// app.route("/employees/:id").get((req, res) => {
+//   const { id } = req.params;
 
-  if (!employee) {
-    return res.status(404).send("Employee not found");
-  }
+//   // req.params are always strings, so we need to convert `id` into a number
+//   // before we can use it to find the employee
+//   const employee = employees.find((e) => e.id === +id);
 
-  res.send(employee);
-});
+//   if (!employee) {
+//     return res.status(404).send("Employee not found");
+//   }
+
+//   res.send(employee);
+// });
